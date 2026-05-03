@@ -2,9 +2,9 @@
   "name": "competitive-companion-receiver",
   "displayName": "Competitive Companion Receiver",
   "description": "Receives competitive programming problems from Competitive Companion browser extension",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "local",
-  "license": "MIT",
+  "license": "GPL-3.0",
   "engines": {
     "vscode": "^1.91.0"
   },
