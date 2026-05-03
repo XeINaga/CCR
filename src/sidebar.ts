@@ -15,7 +15,7 @@ export class CcrTreeItem extends vscode.TreeItem {
         public readonly id: string,
         label: string | vscode.TreeItemLabel,
         collapsibleState: vscode.TreeItemCollapsibleState,
-        public readonly itemType: 'status' | 'statusText' | 'action' | 'config' | 'problem' | 'problemDetail',
+        public readonly itemType: 'status' | 'statusText' | 'action' | 'config' | 'configValue' | 'problem' | 'problemSub' | 'problemDetail',
         command?: vscode.Command,
     ) {
         super(label, collapsibleState);
@@ -98,11 +98,11 @@ export class CcrSidebarProvider implements vscode.TreeDataProvider<CcrTreeItem> 
             );
             items.push(statusItem);
 
-            // Port config — short label, full value in description
+            // Port — collapsible parent, clickable to change
             const portItem = new CcrTreeItem(
                 'port',
                 'Port',
-                vscode.TreeItemCollapsibleState.None,
+                vscode.TreeItemCollapsibleState.Collapsed,
                 'config',
                 {
                     command: 'ccr.sidebarSetPort',
@@ -110,7 +110,6 @@ export class CcrSidebarProvider implements vscode.TreeDataProvider<CcrTreeItem> 
                     arguments: [],
                 },
             );
-            portItem.description = this.port ? String(this.port) : '(not set)';
             portItem.iconPath = new vscode.ThemeIcon('plug');
             portItem.tooltip = `Port: ${this.port || 'not set'}\nClick to change the server port`;
             items.push(portItem);
@@ -118,12 +117,12 @@ export class CcrSidebarProvider implements vscode.TreeDataProvider<CcrTreeItem> 
             // Config
             const config = vscode.workspace.getConfiguration('ccr');
 
-            // Input file config — short label, full path in description
+            // Input file — collapsible parent, clickable to change
             const inputFile = config.get<string>('inputFile', 'input.txt');
             const inputItem = new CcrTreeItem(
                 'inputFile',
                 'Input File',
-                vscode.TreeItemCollapsibleState.None,
+                vscode.TreeItemCollapsibleState.Collapsed,
                 'config',
                 {
                     command: 'ccr.sidebarSetInputFile',
@@ -131,17 +130,16 @@ export class CcrSidebarProvider implements vscode.TreeDataProvider<CcrTreeItem> 
                     arguments: [],
                 },
             );
-            inputItem.description = inputFile;
             inputItem.iconPath = new vscode.ThemeIcon('file-code');
             inputItem.tooltip = `Input File: ${inputFile}\nClick to change the input file path`;
             items.push(inputItem);
 
-            // Output file config — short label, full path in description
+            // Output file — collapsible parent, clickable to change
             const outputFile = config.get<string>('outputFile', 'output.txt');
             const outputItem = new CcrTreeItem(
                 'outputFile',
                 'Output File',
-                vscode.TreeItemCollapsibleState.None,
+                vscode.TreeItemCollapsibleState.Collapsed,
                 'config',
                 {
                     command: 'ccr.sidebarSetOutputFile',
@@ -149,7 +147,6 @@ export class CcrSidebarProvider implements vscode.TreeDataProvider<CcrTreeItem> 
                     arguments: [],
                 },
             );
-            outputItem.description = outputFile;
             outputItem.iconPath = new vscode.ThemeIcon('file');
             outputItem.tooltip = `Output File: ${outputFile}\nClick to change the output file path`;
             items.push(outputItem);
@@ -210,83 +207,198 @@ export class CcrSidebarProvider implements vscode.TreeDataProvider<CcrTreeItem> 
             return [statusTextItem, actionItem];
         }
 
+        // Config value children — full text, no truncation
+        if (element.itemType === 'config') {
+            const config = vscode.workspace.getConfiguration('ccr');
+
+            if (element.id === 'port') {
+                const valueItem = new CcrTreeItem(
+                    'port-value',
+                    this.port ? String(this.port) : '(not set)',
+                    vscode.TreeItemCollapsibleState.None,
+                    'configValue',
+                );
+                valueItem.iconPath = new vscode.ThemeIcon(
+                    'circle-filled',
+                    this.port ? new vscode.ThemeColor('charts.green') : new vscode.ThemeColor('charts.red'),
+                );
+                return [valueItem];
+            }
+
+            if (element.id === 'inputFile') {
+                const inputFile = config.get<string>('inputFile', 'input.txt');
+                const valueItem = new CcrTreeItem(
+                    'inputFile-value',
+                    inputFile,
+                    vscode.TreeItemCollapsibleState.None,
+                    'configValue',
+                );
+                valueItem.iconPath = new vscode.ThemeIcon('file-code');
+                valueItem.tooltip = inputFile;
+                return [valueItem];
+            }
+
+            if (element.id === 'outputFile') {
+                const outputFile = config.get<string>('outputFile', 'output.txt');
+                const valueItem = new CcrTreeItem(
+                    'outputFile-value',
+                    outputFile,
+                    vscode.TreeItemCollapsibleState.None,
+                    'configValue',
+                );
+                valueItem.iconPath = new vscode.ThemeIcon('file');
+                valueItem.tooltip = outputFile;
+                return [valueItem];
+            }
+
+            return [];
+        }
+
         if (element.itemType === 'problem' && this.problemInfo) {
             const p = this.problemInfo;
-            const details: CcrTreeItem[] = [];
 
-            // Name — blue icon
+            // Name — collapsible parent
             const nameItem = new CcrTreeItem(
-                'problemDetail-name',
+                'problemSub-name',
                 'Name',
-                vscode.TreeItemCollapsibleState.None,
-                'problemDetail',
+                vscode.TreeItemCollapsibleState.Collapsed,
+                'problemSub',
             );
-            nameItem.description = p.name;
             nameItem.iconPath = new vscode.ThemeIcon(
                 'symbol-field',
                 new vscode.ThemeColor('charts.blue'),
             );
             nameItem.tooltip = `Problem Name: ${p.name}`;
-            details.push(nameItem);
 
-            // Group — default icon
+            // Group — collapsible parent
             const groupItem = new CcrTreeItem(
-                'problemDetail-group',
+                'problemSub-group',
                 'Group',
-                vscode.TreeItemCollapsibleState.None,
-                'problemDetail',
+                vscode.TreeItemCollapsibleState.Collapsed,
+                'problemSub',
             );
-            groupItem.description = p.group;
             groupItem.iconPath = new vscode.ThemeIcon('folder-library');
             groupItem.tooltip = `Group: ${p.group}`;
-            details.push(groupItem);
 
-            // Time Limit — yellow icon
+            // Time Limit — collapsible parent
             const timeItem = new CcrTreeItem(
-                'problemDetail-time',
+                'problemSub-time',
                 'Time Limit',
-                vscode.TreeItemCollapsibleState.None,
-                'problemDetail',
+                vscode.TreeItemCollapsibleState.Collapsed,
+                'problemSub',
             );
-            timeItem.description = `${p.timeLimit} ms`;
             timeItem.iconPath = new vscode.ThemeIcon(
                 'watch',
                 new vscode.ThemeColor('charts.yellow'),
             );
             timeItem.tooltip = `Time Limit: ${p.timeLimit} ms`;
-            details.push(timeItem);
 
-            // Memory Limit — purple icon
+            // Memory Limit — collapsible parent
             const memItem = new CcrTreeItem(
-                'problemDetail-memory',
+                'problemSub-memory',
                 'Memory Limit',
-                vscode.TreeItemCollapsibleState.None,
-                'problemDetail',
+                vscode.TreeItemCollapsibleState.Collapsed,
+                'problemSub',
             );
-            memItem.description = `${p.memoryLimit} MB`;
             memItem.iconPath = new vscode.ThemeIcon(
                 'circuit-board',
                 new vscode.ThemeColor('charts.purple'),
             );
             memItem.tooltip = `Memory Limit: ${p.memoryLimit} MB`;
-            details.push(memItem);
 
-            // Test Cases — cyan icon
+            // Test Cases — collapsible parent
             const testItem = new CcrTreeItem(
-                'problemDetail-tests',
+                'problemSub-tests',
                 'Test Cases',
-                vscode.TreeItemCollapsibleState.None,
-                'problemDetail',
+                vscode.TreeItemCollapsibleState.Collapsed,
+                'problemSub',
             );
-            testItem.description = String(p.testCount);
             testItem.iconPath = new vscode.ThemeIcon(
                 'beaker',
                 new vscode.ThemeColor('charts.cyan'),
             );
             testItem.tooltip = `Test Cases: ${p.testCount}`;
-            details.push(testItem);
 
-            return details;
+            return [nameItem, groupItem, timeItem, memItem, testItem];
+        }
+
+        // Problem sub-category children — full text, no truncation
+        if (element.itemType === 'problemSub' && this.problemInfo) {
+            const p = this.problemInfo;
+
+            if (element.id === 'problemSub-name') {
+                const valueItem = new CcrTreeItem(
+                    'problemDetail-name',
+                    p.name,
+                    vscode.TreeItemCollapsibleState.None,
+                    'problemDetail',
+                );
+                valueItem.iconPath = new vscode.ThemeIcon(
+                    'symbol-field',
+                    new vscode.ThemeColor('charts.blue'),
+                );
+                valueItem.tooltip = p.name;
+                return [valueItem];
+            }
+
+            if (element.id === 'problemSub-group') {
+                const valueItem = new CcrTreeItem(
+                    'problemDetail-group',
+                    p.group,
+                    vscode.TreeItemCollapsibleState.None,
+                    'problemDetail',
+                );
+                valueItem.iconPath = new vscode.ThemeIcon('folder-library');
+                valueItem.tooltip = p.group;
+                return [valueItem];
+            }
+
+            if (element.id === 'problemSub-time') {
+                const valueItem = new CcrTreeItem(
+                    'problemDetail-time',
+                    `${p.timeLimit} ms`,
+                    vscode.TreeItemCollapsibleState.None,
+                    'problemDetail',
+                );
+                valueItem.iconPath = new vscode.ThemeIcon(
+                    'watch',
+                    new vscode.ThemeColor('charts.yellow'),
+                );
+                valueItem.tooltip = `${p.timeLimit} ms`;
+                return [valueItem];
+            }
+
+            if (element.id === 'problemSub-memory') {
+                const valueItem = new CcrTreeItem(
+                    'problemDetail-memory',
+                    `${p.memoryLimit} MB`,
+                    vscode.TreeItemCollapsibleState.None,
+                    'problemDetail',
+                );
+                valueItem.iconPath = new vscode.ThemeIcon(
+                    'circuit-board',
+                    new vscode.ThemeColor('charts.purple'),
+                );
+                valueItem.tooltip = `${p.memoryLimit} MB`;
+                return [valueItem];
+            }
+
+            if (element.id === 'problemSub-tests') {
+                const valueItem = new CcrTreeItem(
+                    'problemDetail-tests',
+                    String(p.testCount),
+                    vscode.TreeItemCollapsibleState.None,
+                    'problemDetail',
+                );
+                valueItem.iconPath = new vscode.ThemeIcon(
+                    'beaker',
+                    new vscode.ThemeColor('charts.cyan'),
+                );
+                valueItem.tooltip = String(p.testCount);
+                return [valueItem];
+            }
+
+            return [];
         }
 
         return [];
