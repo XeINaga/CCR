@@ -1,10 +1,10 @@
 import * as vscode from 'vscode';
 import { CompanionServer } from './server';
-import { CcrSidebarProvider } from './sidebar';
+import { CcrPanelProvider } from './panel';
 
 let server: CompanionServer | null = null;
 let statusBarItem: vscode.StatusBarItem;
-let sidebarProvider: CcrSidebarProvider;
+let sidebarProvider: CcrPanelProvider;
 
 function updateStatusBar(running: boolean, port?: number): void {
     if (running && port !== undefined) {
@@ -16,13 +16,13 @@ function updateStatusBar(running: boolean, port?: number): void {
 
 export function activate(context: vscode.ExtensionContext): void {
     // Create sidebar provider
-    sidebarProvider = new CcrSidebarProvider();
+    sidebarProvider = new CcrPanelProvider();
     sidebarProvider.setContext(context);
     sidebarProvider.loadProblemState(context);
 
-    // Register TreeView
-    const treeView = vscode.window.registerTreeDataProvider('ccr.sidebar', sidebarProvider);
-    context.subscriptions.push(treeView);
+    // Register WebviewView
+    const webviewView = vscode.window.registerWebviewViewProvider('ccr.sidebar', sidebarProvider);
+    context.subscriptions.push(webviewView);
 
     // Create status bar item
     statusBarItem = vscode.window.createStatusBarItem(
