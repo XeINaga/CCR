@@ -1,0 +1,106 @@
+{
+  "name": "competitive-companion-receiver",
+  "displayName": "Competitive Companion Receiver",
+  "description": "Receives competitive programming problems from Competitive Companion browser extension",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "competitive-companion-receiver",
+          "title": "Competitive Companion Receiver",
+          "icon": "$(radio-tower)"
+        }
+      ]
+    },
+    "views": {
+      "competitive-companion-receiver": [
+        {
+          "id": "ccr.sidebar",
+          "name": "CC Receiver",
+          "icon": "$(radio-tower)"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Competitive Companion Receiver",
+      "properties": {
+        "ccr.port": {
+          "type": "number",
+          "default": 27121,
+          "description": "Port for the HTTP server to listen on"
+        },
+        "ccr.inputFile": {
+          "type": "string",
+          "default": "input.txt",
+          "description": "Input file path (relative to workspace root, or absolute)"
+        },
+        "ccr.outputFile": {
+          "type": "string",
+          "default": "output.txt",
+          "description": "Output file path (relative to workspace root, or absolute)"
+        },
+        "ccr.autoStart": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically start the server when VS Code opens"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "ccr.startServer",
+        "title": "Start Server"
+      },
+      {
+        "command": "ccr.stopServer",
+        "title": "Stop Server"
+      },
+      {
+        "command": "ccr.toggleServer",
+        "title": "Toggle Server"
+      },
+      {
+        "command": "ccr.sidebarStart",
+        "title": "Start Server (Sidebar)"
+      },
+      {
+        "command": "ccr.sidebarStop",
+        "title": "Stop Server (Sidebar)"
+      },
+      {
+        "command": "ccr.sidebarSetPort",
+        "title": "Set Port"
+      },
+      {
+        "command": "ccr.sidebarSetInputFile",
+        "title": "Set Input File"
+      },
+      {
+        "command": "ccr.sidebarSetOutputFile",
+        "title": "Set Output File"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.13",
+    "@types/node": "^22",
+    "@types/vscode": "^1.91.0",
+    "bun-types": "^1.3.13",
+    "typescript": "^5.5"
+  }
+}
