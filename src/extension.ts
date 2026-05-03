@@ -17,6 +17,8 @@ function updateStatusBar(running: boolean, port?: number): void {
 export function activate(context: vscode.ExtensionContext): void {
     // Create sidebar provider
     sidebarProvider = new CcrSidebarProvider();
+    sidebarProvider.setContext(context);
+    sidebarProvider.loadProblemState(context);
 
     // Register TreeView
     const treeView = vscode.window.registerTreeDataProvider('ccr.sidebar', sidebarProvider);
@@ -47,9 +49,10 @@ export function activate(context: vscode.ExtensionContext): void {
 
         server = new CompanionServer(port);
 
-        // Wire problem callback to sidebar
+        // Wire problem callback to sidebar (persists via globalState)
         server.onProblem = (problem) => {
             sidebarProvider.updateProblemInfo(problem);
+            context.globalState.update('ccr.lastProblem', problem);
         };
 
         try {
