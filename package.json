@@ -28,7 +28,7 @@
         {
           "id": "ccr.sidebar",
           "name": "CC Receiver",
-          "icon": "$(radio-tower)"
+          "type": "webview"
         }
       ]
     },
